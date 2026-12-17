@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Question board</title>
+  <style>
+    :root { color-scheme: light; --paper: #fafafc; --ink: #17151c; --quiet: #5a5665; --tint: #efeef4; --edge: #d9d7e0; --accent: #ff4f8b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 system-ui, sans-serif; }
+    main { max-width: 640px; margin: 0 auto; padding: 32px 20px 48px; }
+    h1 { margin: 0 0 6px; font: 900 34px/1.05 system-ui, sans-serif; letter-spacing: -0.02em; }
+    .lead, .empty, .note { color: var(--quiet); }
+    .lead { margin: 0 0 20px; }
+    form { display: flex; gap: 8px; margin: 0 0 20px; }
+    input { flex: 1; min-width: 0; height: 48px; padding: 0 18px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; }
+    button { height: 44px; padding: 0 18px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+    form button { height: 48px; padding: 0 22px; background: var(--accent); }
+    button:disabled { opacity: 0.5; cursor: default; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 22px; background: #fff; }
+    .vote { flex: none; min-width: 68px; background: var(--tint); font-variant-numeric: tabular-nums; }
+    .vote[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .text { flex: 1; overflow-wrap: anywhere; }
+    .by { display: block; color: var(--quiet); font-size: 13px; }
+    .note { margin: 24px 0 0; font-size: 14px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Question board</h1>
+    <p class="lead">Ask a question and vote for the ones you want answered. The most wanted rise to the top.</p>
+    <form id="ask">
+      <label class="visually-hidden" for="question">Your question</label>
+      <input id="question" maxlength="200" placeholder="Ask a question" autocomplete="off" required>
+      <button type="submit">Ask</button>
+    </form>
+    <ol id="list"></ol>
+    <p id="empty" class="empty">No questions yet. Ask the first one.</p>
+    <p id="note" class="note" role="status"></p>
+  </main>
+  <script>
+    (() => {
+      // In bu-ble, `buble` is the room: its store is shared by everyone here and kept by the host.
+      // Opened on its own, the page uses a private stand-in so it can still be tried.
+      const room = window.buble;
+      const local = new Map();
+      const store = room ? room.store : {
+        all: () => Object.fromEntries(local),
+        set: (key, value) => { local.set(key, value); render(); },
+        delete: (key) => { local.delete(key); render(); }
+      };
+      const me = room ? room.me.peerId : 'me';
+      const myName = room ? room.me.name : 'You';
+      const isHost = room ? room.role === 'host' : true;
+
+      const list = document.getElementById('list');
+      const empty = document.getElementById('empty');
+      const note = document.getElementById('note');
+      const form = document.getElementById('ask');
+      const input = document.getElementById('question');
+      const paused = () => Boolean(room && room.paused);
+      const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+      // A question is "q:<id>"; each vote is its own key, "v:<id>:<person>", so two votes never overwrite each other.
+      const questions = () => {
+        const all = store.all();
+        return Object.entries(all)
+          .filter(([key, value]) => key.startsWith('q:') && value && typeof value.text === 'string')
+          .map(([key, value]) => {
+            const id = key.slice(2);
+            const voters = Object.keys(all).filter((name) => name.startsWith('v:' + id + ':'));
+            return { id, text: value.text, by: value.by, at: value.at, votes: voters.length, mine: voters.includes('v:' + id + ':' + me) };
+          })
+          .sort((a, b) => b.votes - a.votes || a.at - b.at);
+      };
+
+      const render = () => {
+        const items = questions();
+        list.replaceChildren(...items.map((question) => {
+          const item = document.createElement('li');
+          const vote = document.createElement('button');
+          vote.type = 'button';
+          vote.className = 'vote';
+          vote.setAttribute('aria-pressed', String(question.mine));
+          vote.setAttribute('aria-label', (question.mine ? 'Remove your vote. ' : 'Vote. ') + question.votes + (question.votes === 1 ? ' vote' : ' votes'));
+          vote.textContent = '▲ ' + question.votes;
+          vote.disabled = paused();
+          vote.addEventListener('click', () => {
+            const key = 'v:' + question.id + ':' + me;
+            if (question.mine) store.delete(key); else store.set(key, true);
+          });
+          const text = document.createElement('span');
+          text.className = 'text';
+          text.textContent = question.text;
+          const by = document.createElement('span');
+          by.className = 'by';
+          by.textContent = 'Asked by ' + (question.by || 'someone');
+          text.append(by);
+          item.append(vote, text);
+          if (isHost) {
+            const done = document.createElement('button');
+            done.type = 'button';
+            done.textContent = 'Answered';
+            done.disabled = paused();
+            done.setAttribute('aria-label', 'Mark as answered: ' + question.text);
+            done.addEventListener('click', () => {
+              for (const key of Object.keys(store.all())) {
+                if (key === 'q:' + question.id || key.startsWith('v:' + question.id + ':')) store.delete(key);
+              }
+            });
+            item.append(done);
+          }
+          return item;
+        }));
+        empty.hidden = items.length > 0;
+      };
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const text = input.value.trim().replace(/\s+/g, ' ').slice(0, 200);
+        if (!text) return;
+        store.set('q:' + newId(), { text, by: myName, at: Date.now() });
+        input.value = '';
+      });
+
+      const showPaused = () => {
+        for (const control of form.querySelectorAll('button, input')) control.disabled = paused();
+        note.textContent = paused() ? 'The host is away. Questions and votes will work again when they are back.'
+          : room ? (isHost ? 'You are the host: you can mark questions as answered.' : '')
+          : 'Open this page in bu-ble to share the board. Here it only keeps your own questions.';
+      };
+
+      if (room) {
+        room.on('store', render);
+        room.on('paused', () => { showPaused(); render(); });
+      }
+      render();
+      showPaused();
+    })();
+  </script>
+</body>
+</html>

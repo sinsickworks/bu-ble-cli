@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
+  <title>Share your page · bu-ble</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/launcher.css">
+  <script type="module" src="/launcher.mjs"></script>
+</head>
+<body>
+  <main class="card" aria-labelledby="page-heading">
+    <p class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path class="brand-body" fill-rule="evenodd" d="M1.5 5.1a4 4 0 0 1 8 0v4a12.6 12.6 0 0 1 5.2-1.2c7.1 0 12.5 4.5 13.3 10.84a7.05 7.05 0 0 0-7.7 10.91A14 14 0 0 1 14.4 31C7 31 1.5 26 1.5 18.6ZM7.25 18.25a2 2 0 0 1 3.96-.56l.42 2.98a2 2 0 0 1-3.96.56ZM14.93 17.16a2 2 0 0 1 3.96-.56l.42 2.98a2 2 0 0 1-3.96.56Z"/>
+        <circle class="brand-dot" cx="26" cy="25.5" r="5"/>
+      </svg>
+      <span class="wordmark">bu-ble</span>
+    </p>
+
+    <h1 id="page-heading">Share your page</h1>
+
+    <p class="page-line" data-show="ready popup_blocked waiting closed_early reviewing reporting live report_failed cancelled failed invalid window_closed timed_out" hidden>
+      <span class="page-chip"><span class="visually-hidden">Page: </span><span data-field="title"></span></span>
+      <span class="page-size" data-field="size"></span>
+    </p>
+
+    <noscript>
+      <section class="panel panel-problem">
+        <h2>Turn on JavaScript</h2>
+        <p>This page needs JavaScript to hand your page to bu-ble.</p>
+      </section>
+    </noscript>
+
+    <section class="panel" data-show="loading">
+      <h2 tabindex="-1"><span class="pulse" aria-hidden="true"></span>Getting your page ready…</h2>
+    </section>
+
+    <section class="steps-panel" data-show="ready popup_blocked waiting closed_early reviewing" aria-labelledby="steps-heading" hidden>
+      <h2 id="steps-heading" class="visually-hidden">How sharing works</h2>
+      <ol class="steps">
+        <li><span><strong>Press Review in bu-ble.</strong> bu-ble opens in a new tab.</span></li>
+        <li><span><strong>Check your page in the bu-ble tab.</strong> Nothing is shared until you choose to open it there.</span></li>
+        <li><span><strong>Keep both tabs open.</strong> This tab reports back to the bu-ble command. Guests can visit your page only while the bu-ble tab stays open.</span></li>
+      </ol>
+    </section>
+
+    <section class="panel panel-problem" data-show="popup_blocked" hidden>
+      <h2 tabindex="-1">Your browser blocked the bu-ble tab</h2>
+      <p>Allow pop-ups for this page, then press Review in bu-ble again.</p>
+    </section>
+
+    <section class="panel" data-show="closed_early" hidden>
+      <h2 tabindex="-1">The bu-ble tab was closed</h2>
+      <p>Your page had not reached it yet, so nothing was shared. Press Review in bu-ble to open it again.</p>
+    </section>
+
+    <div class="actions" data-show="ready popup_blocked closed_early" hidden>
+      <button type="button" id="review" class="main-button">Review in bu-ble</button>
+    </div>
+
+    <section class="panel" data-show="waiting" hidden>
+      <h2 tabindex="-1"><span class="pulse" aria-hidden="true"></span>Waiting for the bu-ble tab…</h2>
+      <p>Switch to the bu-ble tab to review your page.</p>
+      <div class="slow-hint" data-slow hidden>
+        <p>The bu-ble tab has not answered yet. Check that it shows bu-ble. If it shows an error or a different page, close that tab, then press Review in bu-ble here again.</p>
+        <p class="fallback">Another way: open bu-ble, choose <strong>Paste a page</strong>, then <strong>Choose a file</strong> and pick your HTML file.</p>
+      </div>
+    </section>
+
+    <section class="panel" data-show="reviewing" hidden>
+      <h2 tabindex="-1"><span class="pulse" aria-hidden="true"></span>Your page is in the bu-ble tab</h2>
+      <p>Review it there, then choose to open it publicly or cancel. Keep this tab open until bu-ble answers.</p>
+    </section>
+
+    <section class="panel" data-show="reporting" hidden>
+      <h2 tabindex="-1"><span class="pulse" aria-hidden="true"></span>Reporting back…</h2>
+    </section>
+
+    <section class="panel panel-done" data-show="live" hidden>
+      <h2 tabindex="-1">Your page is live</h2>
+      <p class="link-field"><a class="live-link" data-field="link" target="_blank" rel="noopener noreferrer"></a></p>
+      <p>Keep the bu-ble tab open: guests can visit only while it stays open. The bu-ble command has the link. You can close this tab.</p>
+    </section>
+
+    <section class="panel panel-done" data-show="report_failed" hidden>
+      <h2 tabindex="-1">Your page is live, but the bu-ble command did not get the link</h2>
+      <p class="link-field"><a class="live-link" data-field="link" target="_blank" rel="noopener noreferrer"></a></p>
+      <p>Copy the link from here, or use Copy link in the bu-ble tab. Keep the bu-ble tab open: guests can visit only while it stays open.</p>
+    </section>
+
+    <section class="panel" data-show="cancelled" hidden>
+      <h2 tabindex="-1">Sharing cancelled</h2>
+      <p>Nothing was published. You can close this tab and the bu-ble tab.</p>
+    </section>
+
+    <section class="panel panel-problem" data-show="failed" hidden>
+      <h2 tabindex="-1">bu-ble reported a problem</h2>
+      <p>bu-ble reported: <code data-field="code"></code>.</p>
+      <p data-advice="browser" hidden>This browser cannot host a bubble: it does not provide WebRTC. Nothing was shared. Run the share command again with --no-open, and open the link it prints in a current version of Chrome, Edge, Firefox or Safari.</p>
+      <p data-advice="not_shared" hidden>Nothing was shared. The bu-ble tab says why. Run the share command again when you are ready.</p>
+      <p data-advice="check_tab" hidden>Your page may still be live, or may come back when you reload the bu-ble tab. Check that tab and use Copy link there before you run the share command again.</p>
+    </section>
+
+    <section class="panel panel-problem" data-show="invalid" hidden>
+      <h2 tabindex="-1">The link from bu-ble could not be checked</h2>
+      <p>It was not used. Check the bu-ble tab, and use Copy link there if your page is open.</p>
+    </section>
+
+    <section class="panel panel-problem" data-show="window_closed" hidden>
+      <h2 tabindex="-1">Lost touch with the bu-ble tab</h2>
+      <p>It closed, or stopped answering, before it reported back. If you chose Open publicly, your page may still be live in bu-ble. Check there and use Copy link before you run the share command again.</p>
+    </section>
+
+    <section class="panel panel-problem" data-show="timed_out" hidden>
+      <h2 tabindex="-1">This share timed out</h2>
+      <p>The bu-ble command stopped waiting. Your page may already be live in the bu-ble tab, or go live if you still open it there: check that tab and use Copy link. Run the share command again only if your page is not open there.</p>
+    </section>
+
+    <section class="panel panel-problem" data-show="link_invalid" hidden>
+      <h2 tabindex="-1">This link is incomplete or has expired</h2>
+      <p>Run the share command again for a new link.</p>
+    </section>
+
+    <section class="panel panel-problem" data-show="link_used" hidden>
+      <h2 tabindex="-1">This link was already used</h2>
+      <p>It works in one tab only. Use the tab where you opened it first, or run the share command again for a new link.</p>
+    </section>
+
+    <section class="panel panel-problem" data-show="server_gone" hidden>
+      <h2 tabindex="-1">The bu-ble command is no longer waiting</h2>
+      <p>It has stopped. Run the share command again to share your page.</p>
+    </section>
+
+    <p class="timer" data-show="ready popup_blocked waiting closed_early reviewing" hidden>Time left: <span data-field="time"></span></p>
+
+    <p class="fallback" data-show="link_invalid link_used server_gone failed invalid window_closed timed_out popup_blocked" hidden>
+      Another way: open bu-ble, choose <strong>Paste a page</strong>, then <strong>Choose a file</strong> and pick your HTML file.
+    </p>
+  </main>
+</body>
+</html>

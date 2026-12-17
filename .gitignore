@@ -1,0 +1,10 @@
+node_modules/
+*.tgz
+*.log
+coverage/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+/my-board.json
+/package/

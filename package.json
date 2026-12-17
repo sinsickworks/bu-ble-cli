@@ -1,0 +1,33 @@
+{
+    "name": "@bu-ble/cli",
+    "version": "0.1.0",
+    "private": true,
+    "license": "UNLICENSED",
+    "description": "Share one self-contained HTML page with bu-ble from the command line.",
+    "homepage": "https://bu-ble.com",
+    "repository": { "type": "git", "url": "git+https://github.com/sinsickworks/bu-ble-cli.git" },
+    "bugs": { "url": "https://github.com/sinsickworks/bu-ble-cli/issues" },
+    "keywords": ["bu-ble", "html", "browser", "web-share", "cli"],
+    "type": "module",
+    "bin": {
+        "bu-ble": "bin/bu-ble.mjs"
+    },
+    "files": [
+        "bin/bu-ble.mjs",
+        "lib/*.mjs",
+        "launcher/index.html",
+        "launcher/launcher.css",
+        "launcher/launcher.mjs",
+        "launcher/core.mjs",
+        "launcher/favicon.svg",
+        "examples/question-board.html",
+        "docs/cli-share-v1.md",
+        "README.md"
+    ],
+    "engines": {
+        "node": ">=22.18"
+    },
+    "scripts": {
+        "test": "node --test \"test/*.test.mjs\""
+    }
+}
