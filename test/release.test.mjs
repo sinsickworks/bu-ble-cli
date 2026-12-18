@@ -21,3 +21,13 @@ test('the example and protocol ship alongside the CLI', async () => {
         assert.ok((await read(file)).length > 0);
     }
 });
+
+test('the CLI package declares MIT and ships the license notice', async () => {
+    const pkg = JSON.parse(await read('package.json'));
+    assert.equal(pkg.license, 'MIT');
+    assert.ok(pkg.files.includes('LICENSE'));
+    const notice = await read('LICENSE');
+    assert.match(notice, /^MIT License\n\nCopyright \(c\) \d{4} sinsickworks\n/);
+    assert.match(notice, /The above copyright notice and this permission notice shall be included/);
+    assert.match(notice, /THE SOFTWARE IS PROVIDED "AS IS"/);
+});

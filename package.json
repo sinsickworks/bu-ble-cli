@@ -2,7 +2,7 @@
     "name": "@bu-ble/cli",
     "version": "0.1.0",
     "private": true,
-    "license": "UNLICENSED",
+    "license": "MIT",
     "description": "Share one self-contained HTML page with bu-ble from the command line.",
     "homepage": "https://bu-ble.com",
     "repository": { "type": "git", "url": "git+https://github.com/sinsickworks/bu-ble-cli.git" },
@@ -22,7 +22,8 @@
         "launcher/favicon.svg",
         "examples/question-board.html",
         "docs/cli-share-v1.md",
-        "README.md"
+        "README.md",
+        "LICENSE"
     ],
     "engines": {
         "node": ">=22.18"

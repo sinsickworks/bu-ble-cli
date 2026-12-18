@@ -272,4 +272,6 @@ The [browser handoff contract](docs/cli-share-v1.md) describes the package and t
 
 ## License
 
-This preview has no open-source license yet. The bu-ble name and logo identify the project.
+The CLI, launcher, example and documentation are available under the [MIT License](LICENSE). Keep the copyright and license notice with copies or substantial portions of the software.
+
+The hosted bu-ble web app and server are outside this license. No trademark rights to the bu-ble name or logo are granted.
