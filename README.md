@@ -2,12 +2,12 @@
 
 Share a single HTML page from your browser. Check a demo on your computer, review its source in [bu-ble](https://bu-ble.com) and choose when to open it publicly. Keep the host tab open and online while people visit.
 
-**Developer preview · 0.1.0** — Run from a checkout or a local archive. This project has no npm release. `check` and `pack` work offline. [Live sharing](#share) requires a compatible bu-ble web app.
+**Developer preview · 0.1.0** — [Live sharing](#share) works on bu-ble.com. Until the npm release, run the CLI from a checkout or a local archive. `check` and `pack` work offline.
 
 | Command | What you get |
 | --- | --- |
 | `bu-ble check page.html` | A local report on format, size and common dependencies. |
-| `bu-ble pack page.html --out page.json` | A new file you can import into a compatible version of bu-ble. |
+| `bu-ble pack page.html --out page.json` | A file you can import at [bu-ble.com](https://bu-ble.com/?make=1) with **Paste a page → Choose a file**. |
 | `bu-ble share page.html` | A browser review followed by a guest URL if you approve and hosting succeeds. |
 
 **Public means anyone can visit.** Your page appears on Pops. Visitors can read and keep the source. Remove keys and private data first. Both browsers need WebRTC, and a direct connection can reveal your IP address.
@@ -16,7 +16,7 @@ Share a single HTML page from your browser. Check a demo on your computer, revie
 
 - Node.js 22.18 or later. No dependencies and no build step.
 - One UTF-8 `.html` or `.htm` file up to 256 KiB with its scripts and styles inside it. The CLI reads only the file you name.
-- For `share`: a bu-ble web app that includes the CLI handoff (see [Before bu-ble.com supports the handoff](#before-bu-blecom-supports-the-handoff)).
+- For `share`, use a WebRTC-enabled browser on the same computer as the CLI. Allow the review page to open a new tab.
 
 ## Get started
 
@@ -32,6 +32,20 @@ node bin/bu-ble.mjs pack examples/question-board.html --out my-board.json
 ```
 
 Open `examples/question-board.html` directly in your browser to try asking questions and voting. The standalone board clears when you reload. The shared board uses the host tab to sync visitors.
+
+### Try a live link
+
+From the checkout, run the following command to review the example on bu-ble.com.
+
+```sh
+node bin/bu-ble.mjs share examples/question-board.html
+```
+
+1. Click **Review in bu-ble**. Read the source in the new tab. **Cancel** ends the review without making a room.
+2. To list the board publicly on [Pops](https://bu-ble.com/pops), choose **Open publicly**. Keep both tabs open until the terminal prints the guest link.
+3. Open that `https://bu-ble.com/…` link in a different browser. Ask a question, vote, then mark the question answered in the host tab. Closing the host tab pauses the board for visitors.
+
+Keep the one-time `127.0.0.1` address private. Only the guest link is for visitors.
 
 If you use a coding agent, see the [Codex and Claude Code plugins](https://github.com/sinsickworks/bu-ble-plugins). The skill can use a trusted `bu-ble` executable on your PATH.
 
@@ -100,7 +114,7 @@ The package has exactly these fields:
 {"format":"bu-ble","version":1,"title":"Question board","lang":"html","source":"<!doctype html>…","pieces":[]}
 ```
 
-To import the package, use **Paste a page → Choose a file** in a compatible bu-ble web app. If the app does not accept JSON, choose the original HTML file or paste the HTML source.
+To import the package, open [bu-ble](https://bu-ble.com/?make=1) and select **Paste a page → Choose a file**. You can also choose the original HTML file or paste the HTML source.
 
 ### share
 
@@ -134,22 +148,27 @@ bu-ble: Keep this terminal open. Waiting up to SECONDS seconds.
 
 `CAPABILITY` is 43 base64url characters, matched by `^http://127\.0\.0\.1:[0-9]{4,5}/#[A-Za-z0-9_-]{43}$`. `SECONDS` is the time left. Other stderr lines begin with `bu-ble: ` and are progress messages, not a stable format. Open the link only on the same computer, and keep it private until it is used.
 
-#### Before bu-ble.com supports the handoff
+#### Test a local web build
 
-`share` sends the page to `https://bu-ble.com` unless `BUBLE_DEV_ORIGIN` names a local bu-ble build. Until bu-ble.com runs a web app with the CLI handoff, try `share` against a local build that has it:
+`share` opens [bu-ble.com](https://bu-ble.com) by default. Developers running a local copy of the web app can set `BUBLE_DEV_ORIGIN` for testing.
 
 ```sh
 BUBLE_DEV_ORIGIN=http://127.0.0.1:3001 bu-ble share page.html --no-open
 ```
 
 ```powershell
-$env:BUBLE_DEV_ORIGIN = 'http://127.0.0.1:3001'
-bu-ble.cmd share page.html --no-open
+$previousOrigin = $env:BUBLE_DEV_ORIGIN
+try {
+    $env:BUBLE_DEV_ORIGIN = 'http://127.0.0.1:3001'
+    bu-ble.cmd share page.html --no-open
+} finally {
+    $env:BUBLE_DEV_ORIGIN = $previousOrigin
+}
 ```
 
 Only `http://127.0.0.1:PORT`, with a port from 1024 to 65535, is accepted. Any other value is the error `bad_dev_origin`, so a test never falls back to bu-ble.com. Guest links from a local build work only on that computer.
 
-A bu-ble web app without the handoff opens as usual but never answers the share page. After 20 seconds the share page says so, and the command ends with `timeout`. Use **Paste a page** in bu-ble instead.
+If an older local build cannot receive the page, the launcher warns you after 20 seconds. Check the bu-ble tab before using **Paste a page** or starting another share.
 
 ## When it does not end with a live link
 
