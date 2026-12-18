@@ -9,6 +9,11 @@ test('the command, package and installation example identify the same release', 
     const pkg = JSON.parse(await read('package.json'));
     assert.equal(pkg.version, VERSION);
     assert.equal(pkg.bin['bu-ble'], 'bin/bu-ble.mjs');
+    assert.equal(pkg.name, '@bu-ble/cli');
+    assert.notEqual(pkg.private, true);
+    assert.equal(pkg.publishConfig.access, 'public');
+    assert.equal(pkg.publishConfig.registry, 'https://registry.npmjs.org/');
+    assert.ok((await read('README.md')).includes('npx ' + pkg.name + '@' + pkg.version + ' check'));
     assert.ok((await read('README.md')).includes('bu-ble-cli-' + pkg.version + '.tgz'));
     assert.ok((await read(pkg.bin['bu-ble'])).startsWith('#!/usr/bin/env node\n'));
     assert.deepEqual(pkg.dependencies ?? {}, {});

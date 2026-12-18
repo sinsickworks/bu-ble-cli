@@ -2,7 +2,7 @@
 
 Share a single HTML page from your browser. Check a demo on your computer, review its source in [bu-ble](https://bu-ble.com) and choose when to open it publicly. Keep the host tab open and online while people visit.
 
-**Developer preview · 0.1.0** — [Live sharing](#share) works on bu-ble.com. Until the npm release, run the CLI from a checkout or a local archive. `check` and `pack` work offline.
+**Version 0.1.0** · [npm](https://www.npmjs.com/package/@bu-ble/cli) · [Codex and Claude Code plugins](https://github.com/sinsickworks/bu-ble-plugins)
 
 | Command | What you get |
 | --- | --- |
@@ -20,6 +20,20 @@ Share a single HTML page from your browser. Check a demo on your computer, revie
 
 ## Get started
 
+### Install from npm
+
+Install the CLI once to make it available to your terminal and coding agent.
+
+```sh
+npm install --global @bu-ble/cli
+bu-ble --version
+bu-ble check ./index.html
+```
+
+Replace `./index.html` with your page. The check runs locally and does not publish anything. To review the page for sharing, run `bu-ble share ./index.html`. Choose **Cancel** to stop or **Open publicly** to list it on Pops. Keep the host tab open and share only the guest URL.
+
+For a one-time check without a global install, run `npx @bu-ble/cli@0.1.0 check ./index.html`. The first run may download the CLI. Once installed, `check` and `pack` work offline.
+
 ### From a source checkout
 
 Try the included [question board](examples/question-board.html) without publishing anything.
@@ -33,7 +47,7 @@ node bin/bu-ble.mjs pack examples/question-board.html --out my-board.json
 
 Open `examples/question-board.html` directly in your browser to try asking questions and voting. The standalone board clears when you reload. The shared board uses the host tab to sync visitors.
 
-### Try a live link
+### Try a live link from the checkout
 
 From the checkout, run the following command to review the example on bu-ble.com.
 

@@ -1,7 +1,10 @@
 {
     "name": "@bu-ble/cli",
     "version": "0.1.0",
-    "private": true,
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
+    },
     "license": "MIT",
     "description": "Share one self-contained HTML page with bu-ble from the command line.",
     "homepage": "https://bu-ble.com",
