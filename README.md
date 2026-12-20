@@ -2,7 +2,7 @@
 
 Share a single HTML page from your browser. Check a demo on your computer, review its source in [bu-ble](https://bu-ble.com) and choose when to open it publicly. Keep the host tab open and online while people visit.
 
-**Source version 0.2.0** · [npm](https://www.npmjs.com/package/@bu-ble/cli) · [Codex, Claude Code and OpenCode](https://github.com/sinsickworks/bu-ble-plugins)
+**[CLI 0.2.0 on npm](https://www.npmjs.com/package/@bu-ble/cli/v/0.2.0)** · [Release notes](https://github.com/sinsickworks/bu-ble-cli/releases/tag/v0.2.0) · [Codex, Claude Code and OpenCode](https://github.com/sinsickworks/bu-ble-plugins)
 
 | Command | What you get |
 | --- | --- |
@@ -24,19 +24,27 @@ Share a single HTML page from your browser. Check a demo on your computer, revie
 
 ### Install from npm
 
-Install the CLI once to make it available to your terminal and coding agent.
+Install or update the CLI in the terminal you use to start your coding agent.
 
 ```sh
-npm install --global @bu-ble/cli
+npm install --global @bu-ble/cli@latest
 bu-ble --version
-bu-ble check ./index.html
 ```
 
-Replace `./index.html` with your page. The check runs locally and does not publish anything. To review the page for sharing, run `bu-ble share ./index.html`. Choose **Cancel** to stop or **Open publicly** to list it on Pops. Keep the host tab open and share only the guest URL.
+For a single HTML file, run `bu-ble check ./index.html`. For a one-time check without a global install, run `npx @bu-ble/cli@0.2.0 check ./index.html`. The first run may download the CLI.
 
-Check `bu-ble --help` for `bundle`, added in 0.2.0. If the npm version is older, [use the source checkout](#from-a-source-checkout) for this command.
+### Check a static site or a React/Vite build
 
-Once 0.2.0 is available on npm, you can run `npx @bu-ble/cli@0.2.0 check ./index.html` without a global install. The first run may download the CLI. Once installed, `check`, `pack` and `bundle` work offline.
+Starting with 0.2.0, [`bundle`](#bundle) can turn a small site into one HTML file. Use an existing build and choose a new output filename.
+
+```sh
+bu-ble bundle ./dist/index.html --out ./demo.html
+bu-ble check ./demo.html
+```
+
+Open `demo.html` locally and review the embedded assets and source. The result must fit in 256 KiB. If your build splits JavaScript into chunks, [build a single script first](#bundle). Once installed, `bundle`, `check` and `pack` work offline.
+
+When you're ready to share, run `bu-ble share ./demo.html` or substitute the self-contained page you checked. Choose **Cancel** to stop or **Open publicly** to list it on Pops. Keep the host tab open and online. Share only the guest URL.
 
 ### From a source checkout
 
@@ -69,11 +77,11 @@ node bin/bu-ble.mjs share examples/question-board.html
 
 Keep the one-time `127.0.0.1` address private. Only the guest link is for visitors.
 
-If you use a coding agent, see the [Codex and Claude Code plugins](https://github.com/sinsickworks/bu-ble-plugins). The skill can use a trusted `bu-ble` executable on your PATH.
+See the [installation guide for Codex, Claude Code and OpenCode](https://github.com/sinsickworks/bu-ble-plugins#install). All three use the same `share-web-app` skill and a trusted `bu-ble` executable on your PATH.
 
 ### From a package archive
 
-Run `npm pack` at the root of this checkout to make `bu-ble-cli-0.2.0.tgz`. Copy it to a new folder before installing or unpacking. You can unpack the archive and run it with Node.
+Download `bu-ble-cli-0.2.0.tgz` from the [GitHub release](https://github.com/sinsickworks/bu-ble-cli/releases/tag/v0.2.0) or run `npm pack @bu-ble/cli@0.2.0` in an empty directory. You can unpack the archive and run it with Node.
 
 ```sh
 tar -xzf bu-ble-cli-0.2.0.tgz
