@@ -1,0 +1,9 @@
+# Releasing the CLI
+
+The [workflow](workflows/verify-release.yml) tests pull requests, pushes to `main` and version tags on Linux and Windows. On Linux it also packs the CLI, installs that archive offline, checks the sample and creates an importable page. A push keeps the archive and `SHA256SUMS` as workflow artifacts for seven days.
+
+1. Update the package version, CLI version and README examples together. Run `npm test` and merge the reviewed commit to `main`.
+2. Inspect the tested archive. Push a new `vMAJOR.MINOR.PATCH` tag for that commit when ready to publish a GitHub release. The tag must match `package.json`.
+3. The release job checks that the tag still points to the tested commit and verifies the archive checksum before attaching both files to the GitHub release.
+
+Publishing to npm is a separate step. Verify the downloaded archive with `sha256sum --check SHA256SUMS` before publishing that same tarball with the npm organization account. The workflow has no npm publishing credentials.
