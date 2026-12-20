@@ -1,6 +1,6 @@
 # Releasing the CLI
 
-The [workflow](workflows/verify-release.yml) tests pull requests, pushes to `main` and version tags on Linux and Windows. On Linux it also packs the CLI, installs that archive offline, checks the sample and creates an importable page. A push keeps the archive and `SHA256SUMS` as workflow artifacts for seven days.
+The [workflow](workflows/verify-release.yml) tests pull requests, pushes to `main` and version tags on Linux and Windows. On Linux it also packs the CLI, installs that archive offline, checks and packs the question board, and bundles the multi-file example shipped in the archive. A push keeps the archive and `SHA256SUMS` as workflow artifacts for seven days.
 
 1. Update the package version, CLI version and README examples together. Run `npm test` and merge the reviewed commit to `main`.
 2. Inspect the tested archive. Push a new `vMAJOR.MINOR.PATCH` tag for that commit when ready to publish a GitHub release. The tag must match `package.json`.

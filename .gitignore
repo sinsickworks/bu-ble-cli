@@ -7,4 +7,5 @@ coverage/
 .DS_Store
 Thumbs.db
 /my-board.json
+/palette.html
 /package/

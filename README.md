@@ -2,20 +2,22 @@
 
 Share a single HTML page from your browser. Check a demo on your computer, review its source in [bu-ble](https://bu-ble.com) and choose when to open it publicly. Keep the host tab open and online while people visit.
 
-**Version 0.1.0** · [npm](https://www.npmjs.com/package/@bu-ble/cli) · [Codex and Claude Code plugins](https://github.com/sinsickworks/bu-ble-plugins)
+**Source version 0.2.0** · [npm](https://www.npmjs.com/package/@bu-ble/cli) · [Codex, Claude Code and OpenCode](https://github.com/sinsickworks/bu-ble-plugins)
 
 | Command | What you get |
 | --- | --- |
 | `bu-ble check page.html` | A local report on format, size and common dependencies. |
 | `bu-ble pack page.html --out page.json` | A file you can import at [bu-ble.com](https://bu-ble.com/?make=1) with **Paste a page → Choose a file**. |
 | `bu-ble share page.html` | A browser review followed by a guest URL if you approve and hosting succeeds. |
+| `bu-ble bundle dist/index.html --out demo.html` | One self-contained page made from a built page and the scripts, styles, images and fonts it links. Then check or share it. |
 
 **Public means anyone can visit.** Your page appears on Pops. Visitors can read and keep the source. Remove keys and private data first. Both browsers need WebRTC, and a direct connection can reveal your IP address.
 
 ## Requirements
 
 - Node.js 22.18 or later. No dependencies and no build step.
-- One UTF-8 `.html` or `.htm` file up to 256 KiB with its scripts and styles inside it. The CLI reads only the file you name.
+- One UTF-8 `.html` or `.htm` file up to 256 KiB with its scripts and styles inside it. `check`, `pack` and `share` read only the file you name.
+- A page made of several files, such as a small static site or the production build of a small React + Vite app, goes through [`bundle`](#bundle) first. It reads the page you name and only the files it links from that page's folder.
 - For `share`, use a WebRTC-enabled browser on the same computer as the CLI. Allow the review page to open a new tab.
 
 ## Get started
@@ -32,7 +34,9 @@ bu-ble check ./index.html
 
 Replace `./index.html` with your page. The check runs locally and does not publish anything. To review the page for sharing, run `bu-ble share ./index.html`. Choose **Cancel** to stop or **Open publicly** to list it on Pops. Keep the host tab open and share only the guest URL.
 
-For a one-time check without a global install, run `npx @bu-ble/cli@0.1.0 check ./index.html`. The first run may download the CLI. Once installed, `check` and `pack` work offline.
+Check `bu-ble --help` for `bundle`, added in 0.2.0. If the npm version is older, [use the source checkout](#from-a-source-checkout) for this command.
+
+Once 0.2.0 is available on npm, you can run `npx @bu-ble/cli@0.2.0 check ./index.html` without a global install. The first run may download the CLI. Once installed, `check`, `pack` and `bundle` work offline.
 
 ### From a source checkout
 
@@ -43,9 +47,13 @@ git clone https://github.com/sinsickworks/bu-ble-cli.git
 cd bu-ble-cli
 node bin/bu-ble.mjs check examples/question-board.html --json
 node bin/bu-ble.mjs pack examples/question-board.html --out my-board.json
+node bin/bu-ble.mjs bundle examples/multi-file/index.html --out palette.html --json
+node bin/bu-ble.mjs check palette.html
 ```
 
 Open `examples/question-board.html` directly in your browser to try asking questions and voting. The standalone board clears when you reload. The shared board uses the host tab to sync visitors.
+
+[`examples/multi-file`](examples/multi-file) is a palette picker made of a page, a stylesheet, a script and two images. `bundle` turns it into `palette.html`, one page that `check`, `pack` and `share` accept.
 
 ### Try a live link from the checkout
 
@@ -65,17 +73,17 @@ If you use a coding agent, see the [Codex and Claude Code plugins](https://githu
 
 ### From a package archive
 
-Run `npm pack` at the root of this checkout to make `bu-ble-cli-0.1.0.tgz`. Copy it to a new folder before installing or unpacking. You can unpack the archive and run it with Node.
+Run `npm pack` at the root of this checkout to make `bu-ble-cli-0.2.0.tgz`. Copy it to a new folder before installing or unpacking. You can unpack the archive and run it with Node.
 
 ```sh
-tar -xzf bu-ble-cli-0.1.0.tgz
+tar -xzf bu-ble-cli-0.2.0.tgz
 node package/bin/bu-ble.mjs check package/examples/question-board.html
 ```
 
 Or install it into a folder of its own. That puts a `bu-ble` command in `node_modules/.bin`, without changing anything outside the folder:
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund --no-save --no-package-lock --prefix . ./bu-ble-cli-0.1.0.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund --no-save --no-package-lock --prefix . ./bu-ble-cli-0.2.0.tgz
 ```
 
 To call it as `bu-ble` in the current terminal, put that folder on `PATH`:
@@ -90,7 +98,7 @@ $env:Path = (Resolve-Path -LiteralPath ./node_modules/.bin).Path + [IO.Path]::Pa
 bu-ble.cmd --version
 ```
 
-On Windows, `bu-ble.cmd` works even where PowerShell scripts are turned off. `npm install --global ./bu-ble-cli-0.1.0.tgz` makes `bu-ble` available everywhere instead, and `npm uninstall --global @bu-ble/cli` removes it.
+On Windows, `bu-ble.cmd` works even where PowerShell scripts are turned off. `npm install --global ./bu-ble-cli-0.2.0.tgz` makes `bu-ble` available everywhere instead, and `npm uninstall --global @bu-ble/cli` removes it.
 
 The examples below write `bu-ble` for whichever of these you use.
 
@@ -184,6 +192,77 @@ Only `http://127.0.0.1:PORT`, with a port from 1024 to 65535, is accepted. Any o
 
 If an older local build cannot receive the page, the launcher warns you after 20 seconds. Check the bu-ble tab before using **Paste a page** or starting another share.
 
+### bundle
+
+```sh
+bu-ble bundle PAGE --out DEST.html [--json]
+```
+
+Makes a new self-contained `.html` file from `PAGE` and the files it links from its own folder, so you can `check`, `pack` or `share` it. Use it on a small static site, or on the production build of a small React + Vite app. It is offline and only reads files: it never runs a build, a script or a package manager, and never fetches anything. An existing file is never replaced.
+
+```sh
+npm run build                                   # your own build step
+bu-ble bundle dist/index.html --out demo.html
+bu-ble check demo.html
+bu-ble share demo.html
+```
+
+```json
+{"ok":true,"status":"bundled","path":"/home/you/demo.html","bytes":232011,"maxBytes":262144,"inlined":{"scripts":1,"styles":1,"images":2,"fonts":0},"warnings":[]}
+```
+
+`inlined` counts the different files of each kind that went inside. Open the new file in your browser to try it before you share it.
+
+#### What goes inside
+
+- **Scripts**: each `<script src>` that names a `.js`, `.mjs` or `.cjs` file becomes an inline script with the same attributes, `type="module"` and `crossorigin` included. Inside a page a classic script ignores `defer` and `async` and runs at once, so one with either moves to the end of `<body>`. There it runs after the rest of the page is read, while `document.readyState` is still `loading`. That keeps the order `defer` promises. For `async`, it is one of the orders the browser may choose, but no longer a different one each time. One difference remains: there `document.write` writes into the page, where a browser ignores it from an async file. A module script keeps `async` and its place.
+- **Stylesheets**: each `<link rel="stylesheet">` that names a `.css` file becomes a `<style>` element in the same place. It keeps `media`.
+- **Images and fonts** (`.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.avif`, `.svg`, `.ico`, `.woff2`, `.woff`, `.ttf`, `.otf`) become `data:` URLs. That covers `src`, `srcset`, `poster`, icon links, and `url()` in stylesheets, `<style>` elements and `style` attributes. In a linked script, it covers an address the build wrote as an exact string from the page's folder (`"/assets/logo-a1b2c3.svg"`) or as `new URL("logo-a1b2c3.svg", import.meta.url)`.
+- An address that starts with `/`, as Vite writes them, is looked up from the page's folder. A query such as `?v=3` is ignored when finding the file.
+- Preload hints for what went inside are removed, and source map comments are dropped. Everything else on the page stays as it was.
+
+Videos, audio, data files and anything else stay as links, and `check` warns that they will be missing.
+
+#### What it reads
+
+Only the page you name and the files it links, each looked up inside the page's folder. It lists no folder. It refuses an address that leads outside that folder (through `..`, `%2e%2e` or a link), a hidden name that starts with `.`, a Windows device name, and a file that is not what the link expects: an image must really be an image. Each file may be up to 256 KB, a page may link at most 100 files, and the new page must fit in 256 KB like any page the CLI shares. Each place that uses a file gets its own copy, so an image used in ten places counts ten times. `bundle` adds up the copies before it makes them and stops as soon as they pass 256 KB (`too_large`), then checks the exact size of the new page at the end. Its messages name a kind and a line, such as “the script on line 8”, never a path or a file name.
+
+Inside a linked script, `</script` and `<!--` in a string, an untagged template, a regular expression or a comment are written as `\x3c/script` and `\x3c!--`. Those match and read the same, so the script cannot end its own element early. Only code that reads its own text sees the difference, such as a regular expression's `source` or a function's `toString()`. `bundle` refuses the page (`unsafe_inline`) in three cases:
+
+- Either sequence appears in the code itself.
+- Either sequence appears in a tagged template, such as ``String.raw`…` ``, whose function reads the text as written. Write it in two pieces in the source, for example `<${""}/script>`.
+- `</style` appears anywhere in a stylesheet.
+
+#### React + Vite
+
+A production build of a small React app fits: React and React DOM take about 215 KB of the 256 KB. Build the app as usual, then bundle the page Vite wrote:
+
+```sh
+npm run build
+bu-ble bundle dist/index.html --out my-app.html
+```
+
+Keep the app in one script. Vite puts code loaded with `import()`, such as a `React.lazy` component, and `manualChunks` in separate files, which `bundle` refuses (`chunk_import`). This setting builds one script (tested with Vite 8):
+
+```js
+// vite.config.js
+export default defineConfig({
+  plugins: [react()],
+  build: { rollupOptions: { output: { inlineDynamicImports: true } } }
+});
+```
+
+Builds with the default `base` (`/`) and with `base: './'` both work. Build without `@vitejs/plugin-legacy`.
+
+#### Not supported
+
+- **Source code that needs a build** (`unbuilt_app`): JSX, TypeScript, Vue or Svelte components, Sass or Less. `bundle` compiles nothing: build first, then bundle the built page.
+- **Code split into chunks** (`chunk_import`): a script that imports another file, or a `<link rel="modulepreload">` of another file.
+- **Pages that would work differently inside one file** (`unsupported_feature`): a local `@import` in CSS, `<base href>`, the page's own Content-Security-Policy, legacy `nomodule` scripts, alternate stylesheets, `onload` on a linked script or stylesheet, and a deferred classic script after a module script.
+- **Local files checked with an integrity hash** (`unsupported_feature`): a local script, stylesheet, preload or module preload with an `integrity` hash is refused before the file is read. The browser checks such a file when it downloads it, and inside the page there is no download to check. Load the file from the full `https://` address the hash was made for, where the browser checks it. Remote links, with or without a hash, stay as they are.
+- **Files a script loads while it runs**: data fetched with `fetch`, workers, service workers and WebAssembly stay outside. `bundle` warns about those it can see (`runtime_files`, and `sandbox_blocked` for a `fetch` of a relative path). In bu-ble, a relative address does not reach your server anyway.
+- **Anything that needs your server**: API routes, server rendering and forms that post to an address.
+
 ## When it does not end with a live link
 
 The CLI never retries, and nothing should run `share` again on its own: not a script, and not an agent. A closed tab, a lost connection or a timeout does not mean that no bubble exists. The page may already be live, or may come back when its bu-ble tab is reloaded. A person should check the bu-ble tab first and use **Copy link** there if the page is open. Run `share` again only when it is not.
@@ -205,11 +284,18 @@ Exit codes: `0` success, `1` failure (cancellation included), `2` a usage mistak
 | `usage` | Wrong command, option or value. |
 | `file_not_found`, `file_unreadable`, `not_a_file` | The file could not be read, or a folder was named. |
 | `unsupported_file` | Not an `.html` or `.htm` file (React code, a package `.json`, `package.json`, a component file). |
-| `not_utf8`, `binary`, `empty`, `too_large` | The file is not UTF-8 text, holds binary data, is empty, or is over 256 KB. |
-| `multi_file` | The page loads a script, stylesheet or module from its folder. Put them inline, or build the app into one HTML file. |
+| `not_utf8`, `binary`, `empty`, `too_large` | The file is not UTF-8 text, holds binary data, is empty, or is over 256 KB. For `bundle`, also a linked file, or the new page with one copy of a file for each place that uses it. |
+| `multi_file` | The page loads a script, stylesheet or module from its folder. Run `bu-ble bundle` on it, or put them inline. |
 | `unbuilt_template` | A template that a build step fills in (`%PUBLIC_URL%`, `<%= … %>` outside a script's strings). |
 | `bad_title` | `--title` is not 1 to 40 characters on one line with single spaces. |
-| `output_exists`, `output_failed` | `pack` would replace a file, or could not write it. |
+| `output_exists`, `output_failed` | `pack` or `bundle` would replace a file, or could not write it. |
+| `missing_file` | `bundle`: a linked script or stylesheet is not in the page's folder. |
+| `outside_folder` | `bundle`: a linked file is outside the page's folder, or reached through a link that leads out of it. It was not read. |
+| `refused_file` | `bundle`: a linked file has a hidden or reserved name or an unusual address, is not a regular file, or is not what the link expects. Also a page that is itself a link. It was not read. |
+| `unbuilt_app` | `bundle`: the page links source code that needs a build. |
+| `chunk_import` | `bundle`: the app's code is split into chunks that import each other. |
+| `unsupported_feature` | `bundle`: something that would work differently inside one file, or a local file with an integrity hash. See [Not supported](#not-supported). |
+| `unsafe_inline` | `bundle`: `</script` or `<!--` in a linked script's code or in a tagged template, or `</style` in a stylesheet. |
 | `bad_dev_origin` | `BUBLE_DEV_ORIGIN` is set to something other than `http://127.0.0.1:PORT`. |
 | `server_failed` | The local share page could not start. |
 | `cancelled` | You cancelled in bu-ble. Nothing was published. |
@@ -236,6 +322,10 @@ Warnings do not stop a command. They appear in `warnings` with `--json`, otherwi
 - `sandbox_blocked`: something that bu-ble's locked-down frame blocks: frames, embedded objects, forms that send to an address, `<base>` tags, `http://` scripts, styles and `fetch` requests, or a `fetch` of a relative path, which does not reach your server.
 - `pieces_not_included`: the page uses bu-ble Mail (`<buble-mail>` or `buble.mail.send`), Chat or a tool. Add them in bu-ble with **Edit → Components**.
 - `title_missing`, `title_shortened`: see below.
+- `nothing_inlined` (`bundle`): the page links no files from its folder, so the new file is a copy of it.
+- `runtime_files` (`bundle`): a linked script loads files while it runs. That can be a worker, a service worker, `importScripts`, an address with `import.meta.url` that is not an image or font, or an image path whose file was not found. Those files are not inside the new page.
+
+`bundle` also gives the warnings above for the new page.
 
 The checks read the page's text and never run it. Inside inline scripts they skip strings and comments, so an example of an import in a string is not taken for one. They can miss what a page builds at run time, such as an address put together in code. bu-ble ignores `<base>`, so the CLI checks relative addresses whatever `<base>` says.
 
@@ -274,13 +364,13 @@ Run the tests from the source checkout.
 npm test
 ```
 
-They use `node:test` only. They cover input checks, the package, the local server, the share page's logic, the share flow with timeouts and every outcome, and the CLI as a separate process. They also show that `check` and `pack` make no network calls. They never contact bu-ble.com.
+They use `node:test` only. They cover input checks, the package, the local server, the share page's logic, the share flow with timeouts and every outcome, and the CLI as a separate process. They also show that `check`, `pack` and `bundle` make no network calls. `bundle` opens only the page and the files it links and lists no folder. The packaged files can bundle a page offline. The tests never contact bu-ble.com.
 
 The [browser handoff contract](docs/cli-share-v1.md) describes the package and the result protocol.
 
 ## Limits
 
-- One HTML page per share. React code, multi-file projects and bu-ble pieces are not part of this version: use **Paste a page** in bu-ble for those.
+- One HTML page per share. `bundle` makes one from a small built page and the files it links. It does not build or compile code, join chunks, or include bu-ble pieces. For those, use **Paste a page** in bu-ble.
 - The page is live only while its bu-ble tab stays open in your browser.
 - Opening a browser automatically cannot confirm that a tab appeared. If none opens the share page within 10 seconds, the CLI prints the link.
 

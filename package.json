@@ -1,12 +1,12 @@
 {
     "name": "@bu-ble/cli",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "publishConfig": {
         "access": "public",
         "registry": "https://registry.npmjs.org/"
     },
     "license": "MIT",
-    "description": "Share one self-contained HTML page with bu-ble from the command line.",
+    "description": "Share one self-contained HTML page with bu-ble from the command line, or bundle a built page into one.",
     "homepage": "https://bu-ble.com",
     "repository": { "type": "git", "url": "git+https://github.com/sinsickworks/bu-ble-cli.git" },
     "bugs": { "url": "https://github.com/sinsickworks/bu-ble-cli/issues" },
@@ -24,6 +24,11 @@
         "launcher/core.mjs",
         "launcher/favicon.svg",
         "examples/question-board.html",
+        "examples/multi-file/index.html",
+        "examples/multi-file/styles.css",
+        "examples/multi-file/app.js",
+        "examples/multi-file/icon.svg",
+        "examples/multi-file/pattern.svg",
         "docs/cli-share-v1.md",
         "README.md",
         "LICENSE"

@@ -6,7 +6,7 @@ import { describe, test } from 'node:test';
 import { CliError } from '../lib/errors.mjs';
 import {
     buildPackage, decodeEntities, FALLBACK_TITLE, findReferences, inspectPage, isLocalReference, isSharePackage,
-    maskScript, MAX_SOURCE_BYTES, normalizeTitle, preparePage, readPage, scanMarkup, titleProblem
+    maskScript, MAX_SOURCE_BYTES, normalizeTitle, parseSrcset, preparePage, readPage, scanMarkup, titleProblem
 } from '../lib/input.mjs';
 import { EXAMPLE, page, tempDir, writePage } from './helpers.mjs';
 
@@ -201,6 +201,11 @@ describe('multi-file apps', () => {
         await multi(t, page('<link rel="stylesheet" href="a.css">\n<script src="b.js"></script>'), /2 other files .*first: a stylesheet/);
     });
 
+    test('the error points to bu-ble bundle', async (t) => {
+        await multi(t, page('<link rel="stylesheet" href="a.css">'), /Run bu-ble bundle on the page/);
+        await multi(t, page('<script type="module" src="/src/main.jsx"></script>'), /Build the app first, then .* with bu-ble bundle/);
+    });
+
     test("an unbuilt app's entry page says to build it", async (t) => {
         const vite = '<!doctype html>\n<html>\n<head><title>Vite App</title></head>\n<body>\n<div id="root"></div>\n' +
             '<script type="module" src="/src/main.tsx"></script>\n</body>\n</html>\n';
@@ -343,6 +348,34 @@ describe('the markup scanner', () => {
 
     test('decodes common character references', () => {
         assert.equal(decodeEntities('&lt;&#x1F600;&#0;&#xD800;&unknown;&amp'), '<😀\ufffd\ufffd&unknown;&');
+    });
+
+    test('keeps each attribute as written, with its offsets, and the ranges of comments', () => {
+        const source = '<!-- a --><img SRC=x.png alt="a &amp; b" data-x=\'1\' hidden><!doctype html>';
+        const { tags, comments } = scanMarkup(source);
+        const spans = tags[0].spans.map(({ name, rawName, value, rawValue, start, end }) => ({ name, rawName, value, rawValue, text: source.slice(start, end) }));
+        assert.deepEqual(spans, [
+            { name: 'src', rawName: 'SRC', value: 'x.png', rawValue: 'x.png', text: 'SRC=x.png' },
+            { name: 'alt', rawName: 'alt', value: 'a & b', rawValue: 'a &amp; b', text: 'alt="a &amp; b"' },
+            { name: 'data-x', rawName: 'data-x', value: '1', rawValue: '1', text: "data-x='1'" },
+            { name: 'hidden', rawName: 'hidden', value: '', rawValue: null, text: 'hidden' }
+        ]);
+        assert.deepEqual(comments.map(({ start, end }) => source.slice(start, end)), ['<!-- a -->', '<!doctype html>']);
+    });
+
+    test('maskScript lists what it blanked, by kind', () => {
+        const source = 'a = "s"; // c\nb = `t${x}u` + /r/;';
+        const kinds = maskScript(source).regions.map(({ from, to, kind }) => [kind, source.slice(from, to)]);
+        assert.deepEqual(kinds, [['string', 's'], ['comment', '// c'], ['template', 't'], ['template', 'u'], ['regex', 'r']]);
+    });
+
+    test('reads a srcset as browsers do: a data: URL with commas is one address', () => {
+        const png = 'data:image/png;base64,iVBORw0KGgo=';
+        assert.deepEqual(parseSrcset(` a.png 1x,b.png  2x , ${png} 3x, c.png,, d.png (max-width: 1px) 100w`).map(({ url, descriptor }) => [url, descriptor]),
+            [['a.png', '1x'], ['b.png', '2x'], [png, '3x'], ['c.png', ''], ['d.png', '(max-width: 1px) 100w']]);
+        // Before, a data: URL in a srcset was taken for files next to the page.
+        assert.equal(findReferences(`<img srcset="${png} 1x, https://x.example/b.png 2x">`).assets.length, 0);
+        assert.equal(findReferences(`<img srcset="${png} 1x, b.png 2x">`).assets.length, 1);
     });
 
     test('knows a local reference', () => {

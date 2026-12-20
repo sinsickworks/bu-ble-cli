@@ -17,7 +17,7 @@ The CLI hands one page to the user's browser. The browser owns the room. A guest
 
 The six fields above are required. The title is one line of 1–40 Unicode code points with normalized spaces. The source is nonempty, well-formed UTF-8 text of at most 262,144 bytes. The limit applies to the HTML before JSON escaping. The page contains its own scripts and styles. The receiver validates the package independently.
 
-`check` inspects the named file without executing it. `pack` writes this package to a new local file. Neither command makes a room. Static inspection can miss dependencies built at runtime. Inspect all source for private information before sharing.
+`check` inspects the named file without executing it. `pack` writes this package to a new local file. Neither command makes a room. `bundle` makes such a page from a built page and the files it links from its folder. It works locally, before and apart from this protocol. Static inspection can miss dependencies built at runtime. Inspect all source for private information before sharing.
 
 ## Browser handoff
 

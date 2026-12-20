@@ -49,6 +49,9 @@ jobs:
           "$cli" --version
           "$cli" check examples/question-board.html --json
           "$cli" pack examples/question-board.html --out "$RUNNER_TEMP/board.json" --json
+          example="$RUNNER_TEMP/smoke/node_modules/@bu-ble/cli/examples/multi-file/index.html"
+          "$cli" bundle "$example" --out "$RUNNER_TEMP/palette.html" --json
+          "$cli" check "$RUNNER_TEMP/palette.html" --json
           (cd release && sha256sum ./*.tgz > SHA256SUMS)
       - name: Keep the tested archives
         if: github.event_name == 'push' && runner.os == 'Linux' && matrix.node == '24'

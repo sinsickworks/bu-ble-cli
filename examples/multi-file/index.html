@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette picker</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+<img src="icon.svg" alt="" width="40" height="40">
+<h1>Palette picker</h1>
+</header>
+<main>
+<p>Pick up to five colors. Click a chosen color to remove it.</p>
+<div id="swatches" class="grid" aria-label="Colors to choose from"></div>
+<h2>Your palette</h2>
+<ol id="palette" class="grid" aria-live="polite"></ol>
+<p class="actions">
+<button id="shuffle" type="button">New colors</button>
+<button id="clear" type="button">Clear</button>
+</p>
+<p id="codes" class="codes"></p>
+</main>
+</body>
+</html>

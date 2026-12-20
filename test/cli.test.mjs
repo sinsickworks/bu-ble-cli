@@ -141,7 +141,9 @@ describe('usage', () => {
             const { code, stdout } = await runCli(args);
             assert.equal(code, 0, args.join(' '));
             assert.match(stdout, /bu-ble share FILE \[--title TITLE\] \[--json\] \[--no-open\] \[--timeout SECONDS\]/);
+            assert.match(stdout, /bu-ble bundle PAGE --out DEST\.html \[--json\]/);
         }
+        assert.match((await runCli(['bundle', '--help'])).stdout, /^bu-ble [0-9.]+: share one self-contained HTML page/);
         const version = await runCli(['--version']);
         assert.equal(version.code, 0);
         assert.match(version.stdout, /^[0-9]+\.[0-9]+\.[0-9]+\n$/);
@@ -159,7 +161,11 @@ describe('usage', () => {
             ['share', EXAMPLE, '--timeout', '3601', '--json'],
             ['share', EXAMPLE, '--timeout', '1.5', '--json'],
             ['share', EXAMPLE, '--timeout', 'soon', '--json'],
-            ['share', EXAMPLE, '--json', '--title']
+            ['share', EXAMPLE, '--json', '--title'],
+            ['bundle', EXAMPLE, '--json'],
+            ['bundle', '--out', 'x.html', '--json'],
+            ['bundle', EXAMPLE, '--out', 'x.json', '--json'],
+            ['bundle', EXAMPLE, '--out', 'x.html', '--timeout', '5', '--json']
         ];
         for (const args of mistakes) {
             const { code, stdout, stderr } = await runCli(args);
