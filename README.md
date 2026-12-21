@@ -2,6 +2,8 @@
 
 Share a single HTML page from your browser. Check a demo on your computer, review its source in [bu-ble](https://bu-ble.com) and choose when to open it publicly. Keep the host tab open and online while people visit.
 
+[SINSICK LABS (신식자동업)](https://labs.sinsickworks.com/service/) develops bu-ble and this command-line tool.
+
 **[CLI 0.2.0 on npm](https://www.npmjs.com/package/@bu-ble/cli/v/0.2.0)** · [Release notes](https://github.com/sinsickworks/bu-ble-cli/releases/tag/v0.2.0) · [Codex, Claude Code and OpenCode](https://github.com/sinsickworks/bu-ble-plugins)
 
 | Command | What you get |
